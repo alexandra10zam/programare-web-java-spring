@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Lab8 - Cinema FMI" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="ro.example.lab8.Lab8Application" />
+    <module name="lab8" />
+    <envs>
+      <env name="DB_PASSWORD" value="parola_voastra" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

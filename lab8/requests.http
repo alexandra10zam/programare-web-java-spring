@@ -1,0 +1,49 @@
+# Cererile pentru Laboratorul 8.
+# La fiecare repornire, Hibernate recreeaza tabelele si DataLoader adauga datele initiale.
+@baseUrl = http://localhost:8080
+
+### Exercitiul 1 - Toate filmele
+GET {{baseUrl}}/api/movies
+
+### Exercitiul 1 - Un film
+GET {{baseUrl}}/api/movies/1
+
+### Exercitiul 1 - Film nou (genul se trimite ca text, exact ca in enum)
+POST {{baseUrl}}/api/movies
+Content-Type: application/json
+
+{
+  "title": "Wicked",
+  "genre": "COMEDY",
+  "price": 30
+}
+
+### Exercitiul 2 - Proiectiile filmului 1 (Many-to-One / One-to-Many)
+GET {{baseUrl}}/api/movies/1/screenings
+
+### Exercitiul 2 - Filmul 3 nu are proiectii
+GET {{baseUrl}}/api/movies/3/screenings
+
+### Exercitiul 3 - Film nou, impreuna cu detaliile lui (cascade)
+POST {{baseUrl}}/api/movies
+Content-Type: application/json
+
+{
+  "title": "Gladiator II",
+  "genre": "ACTION",
+  "price": 34,
+  "details": {
+    "director": "Ridley Scott",
+    "durationMinutes": 148,
+    "description": "Lucius intra in arena."
+  }
+}
+
+### Exercitiul 4 - Actorii
+GET {{baseUrl}}/api/actors
+
+### Exercitiul 4 (Bonus) - Filmele actorului 1
+GET {{baseUrl}}/api/actors/1/movies
+
+### Un film care nu exista
+GET {{baseUrl}}/api/movies/99
