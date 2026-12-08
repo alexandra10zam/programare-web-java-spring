@@ -17,9 +17,8 @@ public class Actor {
     @Column(nullable = false, length = 60)
     private String name;
 
-    // TODO 4.2 (Bonus): Relatia Many-to-Many devine bidirectionala. Inlocuiti @Transient cu:
-    //   @ManyToMany(mappedBy = "actors")
-    @Transient
+    // Partea inversa: tabela de legatura e definita in Movie (campul actors).
+    @ManyToMany(mappedBy = "actors")
     @JsonIgnore
     private Set<Movie> movies = new HashSet<>();
 

@@ -30,28 +30,23 @@ public class MovieService {
 
     // ===== Exercitiile 1 si 2 =====
 
-    // TODO 1.1: return movieRepository.findByGenre(genre);
     public List<Movie> getByGenre(Genre genre) {
-        throw new UnsupportedOperationException("TODO 1.1");
+        return movieRepository.findByGenre(genre);
     }
 
-    // TODO 1.2: return movieRepository.findByPriceLessThanEqualOrderByPriceAsc(maxPrice);
     public List<Movie> getCheaperThan(double maxPrice) {
-        throw new UnsupportedOperationException("TODO 1.2");
+        return movieRepository.findByPriceLessThanEqualOrderByPriceAsc(maxPrice);
     }
 
-    // TODO 1.3: apelati metoda declarata de voi in MovieRepository.
     public List<Movie> searchByTitle(String text) {
-        throw new UnsupportedOperationException("TODO 1.3");
+        return movieRepository.findByTitleContainingIgnoreCase(text);
     }
 
-    // TODO 2.1: return movieRepository.averagePrice(genre);
     public Double getAveragePrice(Genre genre) {
-        throw new UnsupportedOperationException("TODO 2.1");
+        return movieRepository.averagePrice(genre);
     }
 
-    // TODO 2.2: return movieRepository.findMostExpensive(limit);
     public List<Movie> getMostExpensive(int limit) {
-        throw new UnsupportedOperationException("TODO 2.2");
+        return movieRepository.findMostExpensive(limit);
     }
 }

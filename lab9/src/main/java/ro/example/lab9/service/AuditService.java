@@ -19,9 +19,8 @@ public class AuditService {
         this.auditRepository = auditRepository;
     }
 
-    // TODO 4.2 (Bonus): Jurnalul trebuie sa ramana chiar daca mutarea esueaza (rollback).
-    //   Schimbati in: @Transactional(propagation = Propagation.REQUIRES_NEW)
-    @Transactional
+    // REQUIRES_NEW: o tranzactie separata, care face commit imediat. Rollback-ul mutarii nu o mai anuleaza.
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void log(String message) {
         auditRepository.save(new AuditEntry(message));
     }

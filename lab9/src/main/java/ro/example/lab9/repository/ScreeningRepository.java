@@ -16,12 +16,16 @@ public interface ScreeningRepository extends JpaRepository<Screening, Long> {
 
     // ===== Exercitiul 3 - @Modifying si @Transactional =====
 
-    // TODO 3.1: Un query de tip UPDATE are nevoie de @Modifying. Fara ea, Spring Data il executa ca pe un SELECT.
-    //   Adaugati @Modifying pe ambele metode de mai jos. Reporniti si testati din nou.
-    // TODO 3.2: Un UPDATE are nevoie de o tranzactie. Adaugati si @Transactional pe ambele metode.
+    // @Modifying: query-ul modifica date (UPDATE/DELETE); intoarce numarul de randuri modificate.
+    // @Transactional: fiecare apel ruleaza intr-o tranzactie (sau intra in tranzactia celui care l-a apelat).
+    // Conditia "seatsLeft >= :seats" face ca UPDATE-ul sa modifice 0 randuri daca nu sunt destule locuri.
+    @Modifying
+    @Transactional
     @Query("update Screening s set s.seatsLeft = s.seatsLeft - :seats where s.id = :id and s.seatsLeft >= :seats")
     int reserveSeats(@Param("id") Long id, @Param("seats") int seats);
 
+    @Modifying
+    @Transactional
     @Query("update Screening s set s.seatsLeft = s.seatsLeft + :seats where s.id = :id")
     int releaseSeats(@Param("id") Long id, @Param("seats") int seats);
 }

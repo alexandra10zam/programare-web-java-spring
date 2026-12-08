@@ -21,12 +21,9 @@ public class Screening {
     @Column(name = "seats_left", nullable = false)
     private int seatsLeft;
 
-    // TODO 2.1: Relatie Many-to-One: mai multe proiectii apartin aceluiasi film.
-    //   Inlocuiti @Transient cu:
-    //   @ManyToOne
-    //   @JoinColumn(name = "movie_id", nullable = false)
-    //   Reporniti si uitati-va in consola la CREATE TABLE screenings: ce coloana noua apare?
-    @Transient
+    // Many-to-One: Screening DETINE relatia; tabela screenings are cheia straina movie_id.
+    @ManyToOne
+    @JoinColumn(name = "movie_id", nullable = false)
     @JsonIgnoreProperties({"details", "actors"})
     private Movie movie;
 

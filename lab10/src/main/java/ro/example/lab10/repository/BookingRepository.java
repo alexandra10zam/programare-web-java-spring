@@ -12,17 +12,16 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     // ===== Exercitiul 2 - Query-uri pe relatii =====
 
-    // TODO 2.1: Rezervarile unui client, dupa email, cele mai noi primele (query derivat).
-    //   Spring Data poate naviga relatiile: "CustomerEmail" inseamna booking.customer.email.
-    //   List<Booking> findByCustomerEmailOrderByCreatedAtDesc(String email);
+    // Query derivat cu navigare prin relatie: JOIN cu customers, WHERE customers.email = ?
+    List<Booking> findByCustomerEmailOrderByCreatedAtDesc(String email);
 
-    // TODO 2.2: Cate locuri are deja rezervate (CONFIRMED) un client la o proiectie (JPQL, cu suma):
-    //   @Query("select coalesce(sum(b.seats), 0) from Booking b " +
-    //          "where b.customer.email = :email and b.screening.id = :screeningId and b.status = :status")
-    //   long countSeats(@Param("email") String email, @Param("screeningId") Long screeningId,
-    //                   @Param("status") BookingStatus status);
+    @Query("select coalesce(sum(b.seats), 0) from Booking b "
+            + "where b.customer.email = :email and b.screening.id = :screeningId and b.status = :status")
+    long countSeats(@Param("email") String email, @Param("screeningId") Long screeningId,
+                    @Param("status") BookingStatus status);
 
-    // TODO 2.3: Incasarile unui film: suma (locuri x pret) pentru rezervarile CONFIRMED (JPQL, cu JOIN implicit).
-    //   Scrieti voi query-ul, pornind de la 2.2. Pretul filmului: b.screening.movie.price
-    //   Double revenueForMovie(@Param("movieId") Long movieId, @Param("status") BookingStatus status);
+    // b.screening.movie.price: Hibernate genereaza JOIN-urile bookings -> screenings -> movies.
+    @Query("select coalesce(sum(b.seats * b.screening.movie.price), 0.0) from Booking b "
+            + "where b.screening.movie.id = :movieId and b.status = :status")
+    Double revenueForMovie(@Param("movieId") Long movieId, @Param("status") BookingStatus status);
 }

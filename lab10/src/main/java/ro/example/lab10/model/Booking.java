@@ -13,22 +13,19 @@ public class Booking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // TODO 1.1: Mai multe rezervari apartin aceluiasi client. Inlocuiti @Transient cu:
-    //   @ManyToOne(optional = false)
-    //   @JoinColumn(name = "customer_id")
-    @Transient
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    // TODO 1.2: Mai multe rezervari sunt la aceeasi proiectie. La fel, cu coloana "screening_id".
-    @Transient
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "screening_id")
     private Screening screening;
 
     @Column(nullable = false)
     private int seats;
 
-    // TODO 1.3: Salvati statusul ca text, intr-o coloana obligatorie:
-    //   @Enumerated(EnumType.STRING)
-    //   @Column(nullable = false, length = 10)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
     private BookingStatus status = BookingStatus.CONFIRMED;
 
     @Column(name = "created_at", nullable = false)

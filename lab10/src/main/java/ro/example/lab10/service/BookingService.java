@@ -38,47 +38,56 @@ public class BookingService {
 
     // ===== Exercitiul 2 =====
 
-    // TODO 2.1: return bookingRepository.findByCustomerEmailOrderByCreatedAtDesc(email);
     public List<Booking> getByEmail(String email) {
-        throw new UnsupportedOperationException("TODO 2.1");
+        return bookingRepository.findByCustomerEmailOrderByCreatedAtDesc(email);
     }
 
-    // TODO 2.3: verificati ca filmul exista (404), apoi:
-    //   return bookingRepository.revenueForMovie(movieId, BookingStatus.CONFIRMED);
     public double getRevenue(Long movieId) {
-        throw new UnsupportedOperationException("TODO 2.3");
+        movieRepository.findById(movieId)
+                .orElseThrow(() -> new ResourceNotFoundException("Filmul " + movieId + " nu exista"));
+        return bookingRepository.revenueForMovie(movieId, BookingStatus.CONFIRMED);
     }
 
     // ===== Exercitiul 3 - Rezervarea, intr-o tranzactie =====
 
-    // TODO 3.1: Implementati rezervarea, in ordinea de mai jos:
-    //   1. Clientul: customerRepository.findByEmail(...), sau unul nou, salvat, daca nu exista:
-    //        .orElseGet(() -> customerRepository.save(new Customer(request.getName(), request.getEmail())))
-    //   2. Proiectia nu exista (screeningRepository.existsById) -> ResourceNotFoundException
-    //   3. screeningRepository.reserveSeats(...) intoarce 0 -> NotEnoughSeatsException
-    //   4. Limita: bookingRepository.countSeats(email, screeningId, BookingStatus.CONFIRMED) + seats
-    //      mai mare decat MAX_SEATS_PER_CUSTOMER -> BookingRuleException
-    //      (intentionat DUPA rezervarea locurilor: un pas care esueaza la final)
-    //   5. Screening screening = screeningRepository.findById(...).orElseThrow();
-    //      return bookingRepository.save(new Booking(customer, screening, request.getSeats()));
-    // TODO 3.2: Rulati cererea cu 7 locuri, apoi verificati clientii si proiectia 1.
-    //   Adaugati @Transactional pe metoda, reporniti si repetati.
+    // O singura tranzactie: clientul nou, locurile si rezervarea se salveaza impreuna sau deloc.
+    @Transactional
     public Booking book(BookingRequest request) {
-        throw new UnsupportedOperationException("TODO 3.1");
+        Customer customer = customerRepository.findByEmail(request.getEmail())
+                .orElseGet(() -> customerRepository.save(new Customer(request.getName(), request.getEmail())));
+
+        if (!screeningRepository.existsById(request.getScreeningId())) {
+            throw new ResourceNotFoundException("Proiectia " + request.getScreeningId() + " nu exista");
+        }
+        if (screeningRepository.reserveSeats(request.getScreeningId(), request.getSeats()) == 0) {
+            throw new NotEnoughSeatsException("Nu sunt " + request.getSeats() + " locuri libere la proiectia "
+                    + request.getScreeningId());
+        }
+
+        // Intentionat DUPA rezervarea locurilor: un pas care esueaza la final trebuie sa anuleze tot.
+        long alreadyBooked = bookingRepository.countSeats(request.getEmail(), request.getScreeningId(),
+                BookingStatus.CONFIRMED);
+        if (alreadyBooked + request.getSeats() > MAX_SEATS_PER_CUSTOMER) {
+            throw new BookingRuleException("Un client poate rezerva cel mult " + MAX_SEATS_PER_CUSTOMER
+                    + " locuri la o proiectie (are deja " + alreadyBooked + ")");
+        }
+
+        Screening screening = screeningRepository.findById(request.getScreeningId()).orElseThrow();
+        return bookingRepository.save(new Booking(customer, screening, request.getSeats()));
     }
 
     // ===== Exercitiul 4 - Anularea si dirty checking =====
 
-    // TODO 4.1: Anularea: dupa releaseSeats, schimbati statusul rezervarii:
-    //   booking.setStatus(BookingStatus.CANCELLED);
-    //   NU apelati bookingRepository.save(...). Testati, apoi verificati rezervarile clientului.
-    // TODO 4.2: Adaugati @Transactional pe metoda, reporniti si repetati.
+    // Dirty checking: booking este gestionat de Hibernate in tranzactie; la commit, modificarea
+    // statusului se salveaza automat (UPDATE bookings SET status = ...), fara save().
+    @Transactional
     public Booking cancel(Long bookingId) {
         Booking booking = getById(bookingId);
         if (booking.getStatus() == BookingStatus.CANCELLED) {
             throw new BookingRuleException("Rezervarea " + bookingId + " este deja anulata");
         }
         screeningRepository.releaseSeats(booking.getScreening().getId(), booking.getSeats());
+        booking.setStatus(BookingStatus.CANCELLED);
         return booking;
     }
 }

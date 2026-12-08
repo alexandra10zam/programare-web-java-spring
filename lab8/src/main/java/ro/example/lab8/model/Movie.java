@@ -12,49 +12,43 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-// TODO 1.1: Transformati clasa in entitate JPA, mapata pe tabela "movies":
-//   @Entity si @Table(name = "movies")
+@Entity
+@Table(name = "movies")
 public class Movie {
 
-    // TODO 1.2: Marcati cheia primara si lasati PostgreSQL sa genereze valoarea:
-    //   @Id si @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // TODO 1.3: Mapati campul pe coloana "title", obligatorie, de cel mult 40 de caractere:
-    //   @Column(name = "title", nullable = false, length = 40)
+    @Column(name = "title", nullable = false, length = 40)
     @NotBlank(message = "Titlul este obligatoriu")
     @Size(max = 40, message = "Titlul poate avea cel mult 40 de caractere")
     private String title;
 
-    // TODO 1.4: Rulati intai fara aceasta adnotare si uitati-va in pgAdmin la coloana genre.
-    //   Apoi salvati enum-ul ca text: @Enumerated(EnumType.STRING)
+    // STRING: in baza se salveaza "SCI_FI", nu pozitia din enum (0, 1, 2...).
+    @Enumerated(EnumType.STRING)
     @NotNull(message = "Genul este obligatoriu")
     private Genre genre;
 
     @Positive(message = "Pretul trebuie sa fie pozitiv")
     private double price;
 
-    // TODO 3.1: Relatie One-to-One: fiecare film are detaliile lui. Inlocuiti @Transient cu:
-    //   @OneToOne
-    //   @JoinColumn(name = "details_id")
-    //   Reporniti si cititi eroarea din consola. Apoi adaugati cascade = CascadeType.ALL in @OneToOne.
-    @Transient
+    // One-to-One unidirectional: tabela movies are coloana details_id (cheie straina spre movie_details).
+    // cascade = ALL: cand salvam/stergem filmul, se salveaza/sterg automat si detaliile.
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "details_id")
     private MovieDetails details;
 
-    // TODO 2.2: Partea inversa a relatiei din Screening (bidirectionala). Inlocuiti @Transient cu:
-    //   @OneToMany(mappedBy = "movie")
-    //   mappedBy = numele campului din Screening care detine relatia (si cheia straina).
-    // @JsonIgnore: nu punem proiectiile in JSON-ul filmului (altfel: film -> proiectii -> film -> ...).
-    @Transient
+    // Partea inversa a relatiei Many-to-One din Screening. Cheia straina (movie_id) e in screenings.
+    @OneToMany(mappedBy = "movie")
     @JsonIgnore
     private List<Screening> screenings = new ArrayList<>();
 
-    // TODO 4.1: Relatie Many-to-Many cu actorii, printr-o tabela de legatura. Inlocuiti @Transient cu:
-    //   @ManyToMany
-    //   @JoinTable(name = "movie_actors",
-    //           joinColumns = @JoinColumn(name = "movie_id"),
-    //           inverseJoinColumns = @JoinColumn(name = "actor_id"))
-    @Transient
+    // Many-to-Many: tabela de legatura movie_actors (movie_id, actor_id).
+    @ManyToMany
+    @JoinTable(name = "movie_actors",
+            joinColumns = @JoinColumn(name = "movie_id"),
+            inverseJoinColumns = @JoinColumn(name = "actor_id"))
     private Set<Actor> actors = new HashSet<>();
 
     // JPA are nevoie de un constructor fara parametri.

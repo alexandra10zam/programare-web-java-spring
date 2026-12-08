@@ -21,9 +21,8 @@ public class Customer {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    // TODO 1.4: Partea inversa a relatiei Booking.customer. Inlocuiti @Transient cu:
-    //   @OneToMany(mappedBy = "customer")
-    @Transient
+    // Partea inversa: cheia straina customer_id este in tabela bookings.
+    @OneToMany(mappedBy = "customer")
     @JsonIgnore
     private List<Booking> bookings = new ArrayList<>();
 

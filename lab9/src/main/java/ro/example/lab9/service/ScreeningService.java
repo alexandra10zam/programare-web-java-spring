@@ -51,10 +51,9 @@ public class ScreeningService {
     }
 
     // ===== Exercitiul 4 - Tranzactii si rollback =====
-    // Clientul isi muta locurile de la o proiectie la alta: le elibereaza pe cele vechi si le rezerva pe cele noi.
-    // Cele doua UPDATE-uri trebuie sa reuseasca impreuna sau deloc (Atomicity).
-    // TODO 4.1: Rulati intai cererea de mutare spre proiectia 3 (fara locuri) si verificati proiectia 1.
-    //   Apoi adaugati @Transactional pe metoda, reporniti si repetati.
+    // O singura tranzactie: daca reserveSeats esueaza, se anuleaza (rollback) si releaseSeats.
+    // Tranzactiile din repository (propagation REQUIRED) intra in aceasta tranzactie.
+    @Transactional
     public void moveSeats(Long fromId, Long toId, int seats) {
         auditService.log("Mutare " + seats + " locuri: proiectia " + fromId + " -> proiectia " + toId);
         if (!screeningRepository.existsById(fromId) || !screeningRepository.existsById(toId)) {
