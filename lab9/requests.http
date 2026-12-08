@@ -1,0 +1,54 @@
+# Cererile pentru Laboratorul 9.
+# La fiecare repornire, Hibernate recreeaza tabelele si DataLoader adauga datele initiale.
+# Urmariti in consola SQL-ul generat pentru fiecare cerere.
+@baseUrl = http://localhost:8080
+
+### Exercitiul 1 - Filmele SF (findByGenre)
+GET {{baseUrl}}/api/movies?genre=SCI_FI
+
+### Exercitiul 1 - Filmele de cel mult 30 RON, crescator dupa pret
+GET {{baseUrl}}/api/movies?maxPrice=30
+
+### Exercitiul 1 - Filmele care contin "in" in titlu (Interstellar, Inside Out 2)
+GET {{baseUrl}}/api/movies?title=in
+
+### Exercitiul 1 - Exemplul dat: proiectiile filmului 1 (findByMovieIdOrderByStartTime)
+GET {{baseUrl}}/api/movies/1/screenings
+
+### Exercitiul 2 - Pretul mediu al filmelor SF (JPQL)
+GET {{baseUrl}}/api/movies/average-price?genre=SCI_FI
+
+### Exercitiul 2 - Cele mai scumpe 3 filme (SQL nativ)
+GET {{baseUrl}}/api/movies/top?limit=3
+
+### Exercitiul 3 - Rezerva 2 locuri la proiectia 1 (40 -> 38)
+POST {{baseUrl}}/api/screenings/1/reserve?seats=2
+
+### Exercitiul 3 - Proiectia 3 nu are locuri (409)
+POST {{baseUrl}}/api/screenings/3/reserve?seats=1
+
+### Exercitiul 3 / 4 - Verifica proiectia 1
+GET {{baseUrl}}/api/screenings/1
+
+### Exercitiul 4 - Muta 5 locuri de la proiectia 1 la proiectia 4 (reuseste)
+POST {{baseUrl}}/api/screenings/move
+Content-Type: application/json
+
+{
+  "fromScreeningId": 1,
+  "toScreeningId": 4,
+  "seats": 5
+}
+
+### Exercitiul 4 - Muta 5 locuri de la proiectia 1 la proiectia 3, care nu are locuri (esueaza)
+POST {{baseUrl}}/api/screenings/move
+Content-Type: application/json
+
+{
+  "fromScreeningId": 1,
+  "toScreeningId": 3,
+  "seats": 5
+}
+
+### Exercitiul 4 (Bonus) - Jurnalul operatiilor
+GET {{baseUrl}}/api/audit

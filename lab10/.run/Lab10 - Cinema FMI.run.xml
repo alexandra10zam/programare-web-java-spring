@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Lab10 - Cinema FMI" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="ro.example.lab10.Lab10Application" />
+    <module name="lab10" />
+    <envs>
+      <env name="DB_PASSWORD" value="parola_voastra" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
