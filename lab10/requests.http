@@ -1,7 +1,7 @@
 # Cererile pentru Laboratorul 10.
 # La fiecare repornire, Hibernate recreeaza tabelele si DataLoader adauga datele initiale
 # (4 filme, 4 proiectii, clienta Ana cu o rezervare de 2 locuri la proiectia 1).
-@baseUrl = http://localhost:8080
+@baseUrl = http://localhost:8081
 
 ### Verificare - Proiectiile (urmariti seatsLeft)
 GET {{baseUrl}}/api/screenings
