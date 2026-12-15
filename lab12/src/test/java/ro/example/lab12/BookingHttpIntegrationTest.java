@@ -1,11 +1,11 @@
-package ro.example.lab11;
+package ro.example.lab12;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import ro.example.lab11.repository.CustomerRepository;
-import ro.example.lab11.repository.ScreeningRepository;
+import ro.example.lab12.repository.CustomerRepository;
+import ro.example.lab12.repository.ScreeningRepository;
 
 import java.net.URI;
 import java.net.http.HttpClient;

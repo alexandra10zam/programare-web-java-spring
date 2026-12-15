@@ -12,7 +12,7 @@
 	<artifactId>lab11</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>lab11</name>
-	<description>Cinema FMI - integration testing with Spring Boot</description>
+	<description>Cinema FMI - unit testing with JUnit 5 and Mockito</description>
 	<properties>
 		<java.version>21</java.version>
 	</properties>
@@ -39,17 +39,10 @@
 			<scope>runtime</scope>
 		</dependency>
 
-		<!-- Teste: JUnit 5, Mockito, AssertJ, MockMvc, @SpringBootTest, @WebMvcTest -->
+		<!-- Aduce JUnit 5 (Jupiter), Mockito si AssertJ pentru teste -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-
-		<!-- Baza de date in memorie, DOAR pentru teste: testele nu au nevoie de PostgreSQL -->
-		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
