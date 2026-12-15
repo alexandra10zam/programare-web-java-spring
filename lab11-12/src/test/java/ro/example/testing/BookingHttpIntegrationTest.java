@@ -16,8 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
 // Exercitiul 4 - TEST DE INTEGRARE cu server real.
-// TODO 4.1: Adnotati clasa cu @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT).
-//   Spring porneste un Tomcat real, pe un port liber. Cererile sunt HTTP adevarate, pe alt fir de executie.
+// RANDOM_PORT: server real, cereri HTTP adevarate, pe alt fir de executie. Aici vedem rollback-ul REAL
+// facut de @Transactional din BookingService (un @Transactional pe test l-ar ascunde).
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class BookingHttpIntegrationTest {
 
     // Portul ales de Spring pentru acest test.
@@ -41,15 +42,17 @@ class BookingHttpIntegrationTest {
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-    // TODO 4.2: Maria (maria@fmi.ro) cere 7 locuri la proiectia 1: peste limita de 6.
-    //   1. Retineti customerRepository.count() si locurile proiectiei 1
-    //      (screeningRepository.findById(1L).orElseThrow().getSeatsLeft()).
-    //   2. Trimiteti cererea cu postBooking(...).
-    //   3. assertEquals: status 409, acelasi numar de clienti, acelasi numar de locuri.
-    // TODO 4.3: Comentati @Transactional de pe BookingService.book si rulati ACEST test, apoi BookingServiceTest.
-    //   Care dintre ele observa? Puneti adnotarea la loc.
     @Test
     void rejectedBookingIsRolledBack() throws Exception {
-        fail("TODO 4.2");
+        long customersBefore = customerRepository.count();
+        int seatsBefore = screeningRepository.findById(1L).orElseThrow().getSeatsLeft();
+
+        HttpResponse<String> response = postBooking("""
+                { "name": "Maria Georgescu", "email": "maria@fmi.ro", "screeningId": 1, "seats": 7 }
+                """);
+
+        assertEquals(409, response.statusCode());
+        assertEquals(customersBefore, customerRepository.count());
+        assertEquals(seatsBefore, screeningRepository.findById(1L).orElseThrow().getSeatsLeft());
     }
 }

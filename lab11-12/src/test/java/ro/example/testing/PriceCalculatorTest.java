@@ -35,10 +35,7 @@ class PriceCalculatorTest {
         assertEquals(56.0, total, 0.001);
     }
 
-    // TODO 1.1: Completati testul parametrizat cu un singur assertEquals:
-    //   assertEquals(expected, calculator.total(ticketPrice, seats, student), 0.001);
-    //   (al treilea parametru e toleranta pentru double). Rulati testul.
-    // TODO 1.2: Unele randuri pica. Cititi regulile din service/PriceCalculator, gasiti bug-ul si corectati-l.
+    // Acelasi test, rulat pentru fiecare rand din tabel.
     @ParameterizedTest(name = "{0} RON x {1} locuri, student={2} -> {3}")
     @CsvSource({
             "35, 2, false, 70.0",
@@ -49,14 +46,14 @@ class PriceCalculatorTest {
             "25, 1, true,  20.0"
     })
     void totalFollowsThePriceRules(double ticketPrice, int seats, boolean student, double expected) {
-        fail("TODO 1.1");
+        assertEquals(expected, calculator.total(ticketPrice, seats, student), 0.001);
     }
 
-    // TODO 1.3 (Bonus): 0 locuri -> IllegalArgumentException:
-    //   assertThrows(IllegalArgumentException.class, () -> calculator.total(35, 0, false));
     @Test
     @DisplayName("Bonus: 0 locuri -> IllegalArgumentException")
     void zeroSeatsThrowsException() {
-        fail("TODO 1.3");
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> calculator.total(35, 0, false));
+        assertEquals("Numarul de locuri trebuie sa fie pozitiv", exception.getMessage());
     }
 }

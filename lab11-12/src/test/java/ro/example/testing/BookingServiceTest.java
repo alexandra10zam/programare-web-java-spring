@@ -24,18 +24,24 @@ import static org.mockito.Mockito.*;
 
 // Exercitiul 2 - TEST UNITAR cu Mockito: testam DOAR logica din BookingService.
 // Repository-urile sunt inlocuite cu mock-uri: fara Spring, fara baza de date.
-// TODO 2.1: Adnotati clasa cu @ExtendWith(MockitoExtension.class), fiecare repository cu @Mock
-//   (obiect fals, fara baza de date) si bookingService cu @InjectMocks (obiect real, construit cu mock-urile).
+@ExtendWith(MockitoExtension.class)
 class BookingServiceTest {
 
+    // Mock-uri: obiecte false. Ce intorc, hotaram noi in fiecare test.
+    @Mock
     private BookingRepository bookingRepository;
 
+    @Mock
     private CustomerRepository customerRepository;
 
+    @Mock
     private ScreeningRepository screeningRepository;
 
+    @Mock
     private MovieRepository movieRepository;
 
+    // Obiectul testat: un BookingService real, construit cu mock-urile de mai sus.
+    @InjectMocks
     private BookingService bookingService;
 
     private Customer ana;
@@ -78,20 +84,29 @@ class BookingServiceTest {
         verify(customerRepository, never()).save(any());
     }
 
-    // TODO 2.2: reserveSeats intoarce 0 (nu sunt locuri). Programati doar ce e nevoie:
-    //   findByEmail -> Optional.of(ana), existsById(1L) -> true, reserveSeats(1L, 3) -> 0.
-    //   Verificati ca book arunca NotEnoughSeatsException (assertThrows)
-    //   si ca nu s-a salvat nicio rezervare: verify(bookingRepository, never()).save(any());
     @Test
     @DisplayName("Fara locuri libere -> NotEnoughSeatsException, nicio rezervare salvata")
     void bookThrowsWhenNoSeatsLeft() {
-        fail("TODO 2.2");
+        when(customerRepository.findByEmail("ana@fmi.ro")).thenReturn(Optional.of(ana));
+        when(screeningRepository.existsById(1L)).thenReturn(true);
+        when(screeningRepository.reserveSeats(1L, 3)).thenReturn(0);
+
+        assertThrows(NotEnoughSeatsException.class, () -> bookingService.book(request));
+
+        verify(bookingRepository, never()).save(any());
     }
 
-    // TODO 2.3 (Bonus): Ana are deja 5 locuri (countSeats intoarce 5L) si mai cere 3 -> BookingRuleException.
     @Test
     @DisplayName("Bonus: peste limita de 6 locuri -> BookingRuleException")
     void bookThrowsWhenLimitExceeded() {
-        fail("TODO 2.3");
+        when(customerRepository.findByEmail("ana@fmi.ro")).thenReturn(Optional.of(ana));
+        when(screeningRepository.existsById(1L)).thenReturn(true);
+        when(screeningRepository.reserveSeats(1L, 3)).thenReturn(1);
+        when(bookingRepository.countSeats("ana@fmi.ro", 1L, BookingStatus.CONFIRMED)).thenReturn(5L);
+
+        BookingRuleException exception = assertThrows(BookingRuleException.class, () -> bookingService.book(request));
+
+        assertTrue(exception.getMessage().contains("cel mult 6"));
+        verify(bookingRepository, never()).save(any());
     }
 }

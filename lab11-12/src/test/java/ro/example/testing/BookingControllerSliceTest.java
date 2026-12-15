@@ -18,13 +18,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// BONUS (TODO 5.1): Adnotati clasa cu @WebMvcTest(BookingRestController.class) si bookingService cu @MockitoBean.
-//   Spring incarca DOAR stratul web (controller, @RestControllerAdvice, validare). Fara JPA, fara baza de date.
+// Bonus - test pe un SLICE: doar stratul web, cu service-ul inlocuit de un mock.
+@WebMvcTest(BookingRestController.class)
 class BookingControllerSliceTest {
 
     @Autowired
     private MockMvc mockMvc;
 
+    @MockitoBean
     private BookingService bookingService;
 
     // Body invalid -> 400 din validare, iar service-ul NU este apelat.
