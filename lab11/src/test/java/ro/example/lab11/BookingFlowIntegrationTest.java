@@ -21,27 +21,30 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 // Exercitiul 2: un flux complet prin toate straturile (POST, apoi GET) si independenta testelor.
 // @Order fixeaza ordinea metodelor, ca sa vedem ce se intampla cand un test modifica datele.
-// TODO 2.2: Rulati toata clasa. De ce pica initialSeatsAre38 (care nu a fost modificat)?
-//   Adnotati clasa cu @Transactional (org.springframework.transaction.annotation) si rulati din nou.
+// @Transactional pe un test: fiecare metoda ruleaza intr-o tranzactie care se anuleaza (rollback)
+// la final. Testele raman independente, oricare ar fi ordinea lor.
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class BookingFlowIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    // TODO 2.1: Ion (ion@fmi.ro) rezerva 3 locuri la proiectia 1 cu POST /api/bookings:
-    //   mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON).content(json))
-    //   Verificati: 201, header-ul Location si $.customerEmail.
-    //   Apoi, cu GET /api/screenings/1, verificati ca $.seatsLeft a scazut de la 38 la 35.
     @Test
     @Order(1)
     void bookingReducesSeats() throws Exception {
         String json = """
                 { "name": "Ion Ionescu", "email": "ion@fmi.ro", "screeningId": 1, "seats": 3 }
                 """;
-        fail("TODO 2.1");
+        mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("Location"))
+                .andExpect(jsonPath("$.customerEmail").value("ion@fmi.ro"));
+
+        mockMvc.perform(get("/api/screenings/1"))
+                .andExpect(jsonPath("$.seatsLeft").value(35));
     }
 
     // Complet: proiectia 1 are 38 de locuri libere, exact cum a lasat-o DataLoader.
@@ -53,21 +56,24 @@ class BookingFlowIntegrationTest {
                 .andExpect(jsonPath("$.seatsLeft").value(38));
     }
 
-    // TODO 2.3: Un body invalid (nume gol, 0 locuri) -> 400, iar $.message contine "seats".
-    //   Folositi jsonPath("$.message").value(containsString("seats")).
     @Test
     @Order(3)
     void invalidBookingReturns400() throws Exception {
         String json = """
                 { "name": "", "email": "ion@fmi.ro", "screeningId": 1, "seats": 0 }
                 """;
-        fail("TODO 2.3");
+        mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("seats")));
     }
 
-    // TODO 2.4: O proiectie care nu exista (screeningId 99) -> 404.
     @Test
     @Order(4)
     void unknownScreeningReturns404() throws Exception {
-        fail("TODO 2.4");
+        String json = """
+                { "name": "Ion Ionescu", "email": "ion@fmi.ro", "screeningId": 99, "seats": 1 }
+                """;
+        mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isNotFound());
     }
 }

@@ -12,14 +12,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// TODO 1.1: Adnotati clasa cu @SpringBootTest (porneste tot contextul Spring)
-//   si cu @AutoConfigureMockMvc (creeaza un bean MockMvc, cu care trimitem cereri fara server real).
+// Exercitiul 1: test de integrare pornind din controller (webEnvironment = MOCK, implicit).
+// Cererea trece prin controller -> service -> repository -> H2, fara server HTTP real.
+@SpringBootTest
+@AutoConfigureMockMvc
 class MovieApiIntegrationTest {
 
-    // TODO 1.2: Injectati MockMvc cu @Autowired.
+    @Autowired
     private MockMvc mockMvc;
 
-    // Exemplu complet: GET /api/movies intoarce cele 4 filme adaugate de DataLoader.
     @Test
     void getMoviesReturnsTheFourMoviesFromDataLoader() throws Exception {
         mockMvc.perform(get("/api/movies"))
@@ -28,16 +29,20 @@ class MovieApiIntegrationTest {
                 .andExpect(jsonPath("$[0].title").value("Dune"));
     }
 
-    // TODO 1.3: Testati GET /api/bookings?email=ana@fmi.ro (folositi .param("email", "ana@fmi.ro")).
-    //   Verificati: status 200, o singura rezervare, movieTitle "Dune", seats 2 si total 70.0.
     @Test
     void getBookingsOfAnaReturnsHerBooking() throws Exception {
-        fail("TODO 1.3");
+        mockMvc.perform(get("/api/bookings").param("email", "ana@fmi.ro"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].movieTitle").value("Dune"))
+                .andExpect(jsonPath("$[0].seats").value(2))
+                .andExpect(jsonPath("$[0].total").value(70.0));
     }
 
-    // TODO 1.4: Testati GET /api/bookings/99: status 404 si $.message = "Rezervarea 99 nu exista".
     @Test
     void unknownBookingReturns404() throws Exception {
-        fail("TODO 1.4");
+        mockMvc.perform(get("/api/bookings/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Rezervarea 99 nu exista"));
     }
 }

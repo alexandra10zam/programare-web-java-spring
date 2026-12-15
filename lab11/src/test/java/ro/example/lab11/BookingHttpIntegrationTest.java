@@ -17,8 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 // Exercitiul 3: test de integrare cu server real si cereri HTTP adevarate (clientul HTTP din Java).
-// TODO 3.1: Adnotati clasa cu @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT).
-//   Spring porneste un server Tomcat real, pe un port liber ales la intamplare.
+// RANDOM_PORT: server Tomcat real, pe un port liber. Cererile sunt HTTP adevarate, pe alt fir de executie,
+// deci @Transactional pe test NU le-ar mai anula. Aici putem verifica rollback-ul facut de BookingService.
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class BookingHttpIntegrationTest {
 
     // Portul ales de Spring pentru acest test.
@@ -42,7 +43,6 @@ class BookingHttpIntegrationTest {
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-    // Complet: o rezervare reusita, printr-o cerere HTTP reala.
     @Test
     void successfulBookingReturns201() throws Exception {
         HttpResponse<String> response = postBooking("""
@@ -52,15 +52,18 @@ class BookingHttpIntegrationTest {
         assertTrue(response.headers().firstValue("Location").isPresent());
     }
 
-    // TODO 3.2: Maria (maria@fmi.ro) cere 7 locuri la proiectia 1: peste limita de 6.
-    //   1. Inainte de cerere, retineti customerRepository.count() si locurile proiectiei 1
-    //      (screeningRepository.findById(1L).orElseThrow().getSeatsLeft()).
-    //   2. Trimiteti cererea cu postBooking(...).
-    //   3. Verificati cu assertEquals: status 409, acelasi numar de clienti, acelasi numar de locuri.
-    // TODO 3.3: Comentati @Transactional de pe BookingService.book, rulati testul si cititi ce pica.
-    //   Apoi puneti adnotarea la loc.
+    // Fara @Transactional pe BookingService.book, testul pica: clientul si locurile raman modificate.
     @Test
     void rejectedBookingIsRolledBack() throws Exception {
-        fail("TODO 3.2");
+        long customersBefore = customerRepository.count();
+        int seatsBefore = screeningRepository.findById(1L).orElseThrow().getSeatsLeft();
+
+        HttpResponse<String> response = postBooking("""
+                { "name": "Maria Georgescu", "email": "maria@fmi.ro", "screeningId": 1, "seats": 7 }
+                """);
+
+        assertEquals(409, response.statusCode());
+        assertEquals(customersBefore, customerRepository.count());
+        assertEquals(seatsBefore, screeningRepository.findById(1L).orElseThrow().getSeatsLeft());
     }
 }
