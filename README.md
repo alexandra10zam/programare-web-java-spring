@@ -60,6 +60,7 @@ programare-web-java-spring/
 │       ├── repository/
 │       └── service/
 ├── lab8/  lab9/  lab10/   (same structure, plus config/DataLoader.java)
+├── lab11/                 (the Lab 10 application + src/test/java with integration tests)
 ├── README.md
 └── .gitignore
 ```
@@ -75,6 +76,7 @@ programare-web-java-spring/
 - **Lab 8:** JPA and Hibernate: entities and relationships
 - **Lab 9:** Spring Data JPA: queries and transactions
 - **Lab 10:** JPA and Spring Data JPA together: bookings
+- **Lab 11:** Integration testing with Spring Boot
 
 ## Requirements
 
@@ -853,3 +855,66 @@ The code to complete is in `model/Booking.java`, `model/Customer.java`, `reposit
 - **`database "cinema_labN" does not exist`:** create the empty database in pgAdmin.
 - **`UnsupportedOperationException: TODO ...`:** that method is not implemented yet.
 - **`Port 8080 was already in use`:** stop the application from the previous lab.
+
+---
+
+# Lab 11: Integration Testing with Spring Boot
+
+**Duration:** 70 minutes.
+
+The application is the **Cinema FMI bookings** API from Lab 10, complete. Today we only write **tests**, in `src/test/java/ro/example/lab11`:
+
+- **integration tests** with `@SpringBootTest`: the whole Spring context (controllers, services, JPA, database);
+- `MockMvc` (`@AutoConfigureMockMvc`), the `MOCK` web environment, and test independence with `@Transactional`;
+- a real HTTP server with `webEnvironment = RANDOM_PORT`, to check the rollback done by the service;
+- a **test slice** with `@WebMvcTest` and `@MockitoBean`.
+
+**You do not need PostgreSQL for this lab.** `src/test/resources/application.properties` replaces the main configuration during tests, and Spring Boot starts an **H2 in-memory database** (the `h2` test dependency in `pom.xml`). `DataLoader` runs in tests too: 4 movies, 4 screenings and Ana's booking of 2 seats at screening 1 (38 seats left).
+
+## Running the tests
+
+- Click the green arrow next to a test class or a test method, or run the `Lab11 - All tests` configuration.
+- From a terminal, in the `lab11` folder: `./mvnw test` (Windows: `mvnw.cmd test`).
+- The tests marked `fail("TODO ...")` fail until you write them.
+
+## Learning objectives
+
+- Explain the difference between unit tests and integration tests, and why integration tests use an in-memory database.
+- Write integration tests with `@SpringBootTest`, `@AutoConfigureMockMvc` and `MockMvc` (`perform`, `andExpect`, `status()`, `jsonPath()`).
+- Explain why tests must be independent and use `@Transactional` to roll back each test.
+- Explain the web environments `MOCK`, `RANDOM_PORT`, `DEFINED_PORT` and `NONE`, and when a test-level `@Transactional` does not help.
+- Test a slice with `@WebMvcTest`, replacing the service with `@MockitoBean`, and verify interactions with Mockito.
+
+## Exercise 1: The first integration test (15 min)
+
+1. Run `Lab11ApplicationTests`. It passes without PostgreSQL. Why?
+2. In `MovieApiIntegrationTest`, add `@SpringBootTest` and `@AutoConfigureMockMvc` (TODO 1.1) and inject `MockMvc` (TODO 1.2). Run the complete example test.
+3. Test Ana's bookings (TODO 1.3) and a booking that does not exist (TODO 1.4).
+
+**Concepts:** `@SpringBootTest`, `MockMvc`, `perform`, `andExpect`, `jsonPath`, H2 in-memory database.
+
+## Exercise 2: A full flow and test independence (20 min)
+
+1. In `BookingFlowIntegrationTest`, write `bookingReducesSeats`: a `POST` and then a `GET` to check the seats (TODO 2.1).
+2. Run the whole class. Why does `initialSeatsAre38` fail, although nobody changed it?
+3. Annotate the class with `@Transactional` (TODO 2.2) and run it again.
+4. Test an invalid body (TODO 2.3) and a screening that does not exist (TODO 2.4).
+
+**Concepts:** integration across layers, test isolation, `@Transactional` rollback in tests, `@TestMethodOrder`.
+
+## Exercise 3: A real server with RANDOM_PORT (15 min)
+
+1. In `BookingHttpIntegrationTest`, start a real server on a random port (TODO 3.1). Run the complete test.
+2. Test that a booking above the limit returns 409 **and** changes nothing in the database (TODO 3.2).
+3. Comment out `@Transactional` on `BookingService.book`, run the test, read the failure, and put the annotation back (TODO 3.3).
+
+**Concepts:** `RANDOM_PORT`, `local.server.port`, real HTTP requests, why a test-level `@Transactional` would hide the service's rollback.
+
+## Exercise 4: A test slice with @WebMvcTest (15 min)
+
+1. In `BookingControllerSliceTest`, load only the web layer with `@WebMvcTest(BookingRestController.class)` (TODO 4.1).
+2. Replace `BookingService` with a Mockito mock using `@MockitoBean` (TODO 4.2). Run the complete test: the service is never called.
+3. Make the mock throw `NotEnoughSeatsException` and check the 409 response (TODO 4.3).
+4. Compare the start-up time and the console output with the `@SpringBootTest` tests.
+
+**Concepts:** test slices, `@WebMvcTest`, `@MockitoBean`, `when(...).thenThrow(...)`, `verify(..., never())`.
