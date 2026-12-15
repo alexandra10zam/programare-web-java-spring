@@ -22,7 +22,7 @@ public class PriceCalculator {
         if (student) {
             total = total * 0.8;
         }
-        if (seats > GROUP_MIN_SEATS) {
+        if (seats >= GROUP_MIN_SEATS) {
             total = total * 0.9;
         }
         return Math.round(total * 100) / 100.0;

@@ -28,19 +28,24 @@ import static org.mockito.Mockito.*;
 
 // Teste unitare pentru BookingService: repository-urile sunt inlocuite cu mock-uri Mockito.
 // Nu pornim Spring si nu avem baza de date: testam DOAR logica din service.
+@ExtendWith(MockitoExtension.class)
 class BookingServiceTest {
 
-    // TODO 3.1: Adnotati clasa cu @ExtendWith(MockitoExtension.class), apoi:
-    //   - fiecare repository de mai jos cu @Mock (obiect fals, fara baza de date);
-    //   - bookingService cu @InjectMocks (obiect real, construit cu mock-urile de mai sus).
+    // Mock-uri Mockito: obiecte false, fara baza de date. Ce intorc, hotaram noi in fiecare test.
+    @Mock
     private BookingRepository bookingRepository;
 
+    @Mock
     private CustomerRepository customerRepository;
 
+    @Mock
     private ScreeningRepository screeningRepository;
 
+    @Mock
     private MovieRepository movieRepository;
 
+    // Obiectul testat: un BookingService real, construit cu mock-urile de mai sus.
+    @InjectMocks
     private BookingService bookingService;
 
     // Date de test, refolosite in mai multe teste (fixture).
@@ -63,7 +68,6 @@ class BookingServiceTest {
 
     // ===== Exercitiul 3 - Stubbing si verificarea interactiunilor =====
 
-    // Exemplu complet: rezervare reusita pentru un client existent.
     @Test
     @DisplayName("Rezervare reusita pentru un client existent")
     void bookSavesBookingForExistingCustomer() {
@@ -87,59 +91,91 @@ class BookingServiceTest {
         verify(customerRepository, never()).save(any());
     }
 
-    // TODO 3.2: Clientul NU exista: findByEmail intoarce Optional.empty().
-    //   Pe langa stub-urile din exemplul de mai sus, programati si customerRepository.save(...) sa intoarca ana.
-    //   Verificati ca service-ul a salvat clientul nou: verify(customerRepository).save(any(Customer.class));
     @Test
     @DisplayName("Un client nou este salvat")
     void bookCreatesNewCustomer() {
-        fail("TODO 3.2");
+        when(customerRepository.findByEmail("ana@fmi.ro")).thenReturn(Optional.empty());
+        when(customerRepository.save(any(Customer.class))).thenReturn(ana);
+        when(screeningRepository.existsById(1L)).thenReturn(true);
+        when(screeningRepository.reserveSeats(1L, 3)).thenReturn(1);
+        when(bookingRepository.countSeats("ana@fmi.ro", 1L, BookingStatus.CONFIRMED)).thenReturn(0L);
+        when(screeningRepository.findById(1L)).thenReturn(Optional.of(screening));
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        bookingService.book(request);
+
+        verify(customerRepository).save(any(Customer.class));
     }
 
     // ===== Exercitiul 4 - Cazurile de eroare =====
 
-    // TODO 4.1: reserveSeats intoarce 0 (nu sunt locuri).
-    //   Verificati ca book arunca NotEnoughSeatsException (assertThrows)
-    //   si ca nu s-a salvat nicio rezervare: verify(bookingRepository, never()).save(any());
     @Test
     @DisplayName("Fara locuri libere -> NotEnoughSeatsException, nicio rezervare salvata")
     void bookThrowsWhenNoSeatsLeft() {
-        fail("TODO 4.1");
+        when(customerRepository.findByEmail("ana@fmi.ro")).thenReturn(Optional.of(ana));
+        when(screeningRepository.existsById(1L)).thenReturn(true);
+        when(screeningRepository.reserveSeats(1L, 3)).thenReturn(0);
+
+        assertThrows(NotEnoughSeatsException.class, () -> bookingService.book(request));
+
+        verify(bookingRepository, never()).save(any());
     }
 
-    // TODO 4.2: existsById intoarce false -> ResourceNotFoundException,
-    //   iar reserveSeats nu este apelat deloc: verify(screeningRepository, never()).reserveSeats(anyLong(), anyInt());
     @Test
     @DisplayName("Proiectie inexistenta -> ResourceNotFoundException, locurile nu se ating")
     void bookThrowsWhenScreeningDoesNotExist() {
-        fail("TODO 4.2");
+        when(customerRepository.findByEmail("ana@fmi.ro")).thenReturn(Optional.of(ana));
+        when(screeningRepository.existsById(1L)).thenReturn(false);
+
+        assertThrows(ResourceNotFoundException.class, () -> bookingService.book(request));
+
+        verify(screeningRepository, never()).reserveSeats(anyLong(), anyInt());
     }
 
-    // TODO 4.3: Ana are deja 5 locuri (countSeats intoarce 5L) si mai cere 3 -> BookingRuleException.
-    //   Verificati si ca mesajul exceptiei contine "cel mult 6".
     @Test
     @DisplayName("Peste limita de 6 locuri -> BookingRuleException")
     void bookThrowsWhenLimitExceeded() {
-        fail("TODO 4.3");
+        when(customerRepository.findByEmail("ana@fmi.ro")).thenReturn(Optional.of(ana));
+        when(screeningRepository.existsById(1L)).thenReturn(true);
+        when(screeningRepository.reserveSeats(1L, 3)).thenReturn(1);
+        when(bookingRepository.countSeats("ana@fmi.ro", 1L, BookingStatus.CONFIRMED)).thenReturn(5L);
+
+        BookingRuleException exception = assertThrows(BookingRuleException.class, () -> bookingService.book(request));
+
+        assertTrue(exception.getMessage().contains("cel mult 6"));
+        verify(bookingRepository, never()).save(any());
     }
 
-    // TODO 4.4: O rezervare deja anulata (new Booking(ana, screening, 2) cu setStatus(CANCELLED)),
-    //   intoarsa de bookingRepository.findById(7L). cancel(7L) arunca BookingRuleException,
-    //   iar releaseSeats nu este apelat.
     @Test
     @DisplayName("Anularea unei rezervari deja anulate -> BookingRuleException, locurile nu se elibereaza")
     void cancelThrowsWhenAlreadyCancelled() {
-        fail("TODO 4.4");
+        Booking booking = new Booking(ana, screening, 2);
+        booking.setStatus(BookingStatus.CANCELLED);
+        when(bookingRepository.findById(7L)).thenReturn(Optional.of(booking));
+
+        assertThrows(BookingRuleException.class, () -> bookingService.cancel(7L));
+
+        verify(screeningRepository, never()).releaseSeats(anyLong(), anyInt());
     }
 
-    // TODO 4.5 (Bonus): Cu un ArgumentCaptor<Booking>, prindeti rezervarea trimisa la save()
-    //   si verificati clientul, proiectia si numarul de locuri:
-    //   ArgumentCaptor<Booking> captor = ArgumentCaptor.forClass(Booking.class);
-    //   verify(bookingRepository).save(captor.capture());
-    //   Booking saved = captor.getValue();
+    // Bonus: ArgumentCaptor prinde obiectul trimis la save(), ca sa-l putem verifica.
     @Test
     @DisplayName("Bonus: rezervarea salvata are clientul, proiectia si locurile cerute")
     void bookSavesTheRightBooking() {
-        fail("TODO 4.5");
+        when(customerRepository.findByEmail("ana@fmi.ro")).thenReturn(Optional.of(ana));
+        when(screeningRepository.existsById(1L)).thenReturn(true);
+        when(screeningRepository.reserveSeats(1L, 3)).thenReturn(1);
+        when(bookingRepository.countSeats("ana@fmi.ro", 1L, BookingStatus.CONFIRMED)).thenReturn(0L);
+        when(screeningRepository.findById(1L)).thenReturn(Optional.of(screening));
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        bookingService.book(request);
+
+        ArgumentCaptor<Booking> captor = ArgumentCaptor.forClass(Booking.class);
+        verify(bookingRepository).save(captor.capture());
+        Booking saved = captor.getValue();
+        assertSame(ana, saved.getCustomer());
+        assertSame(screening, saved.getScreening());
+        assertEquals(3, saved.getSeats());
     }
 }
