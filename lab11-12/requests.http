@@ -1,0 +1,66 @@
+# Cererile pentru Laboratorul 10.
+# La fiecare repornire, Hibernate recreeaza tabelele si DataLoader adauga datele initiale
+# (4 filme, 4 proiectii, clienta Ana cu o rezervare de 2 locuri la proiectia 1).
+@baseUrl = http://localhost:8080
+
+### Verificare - Proiectiile (urmariti seatsLeft)
+GET {{baseUrl}}/api/screenings
+
+### Verificare - Clientii
+GET {{baseUrl}}/api/customers
+
+### Exercitiul 2 - Rezervarile Anei
+GET {{baseUrl}}/api/bookings?email=ana@fmi.ro
+
+### Exercitiul 2 - Incasarile filmului 1 (Dune: 2 locuri x 35 RON)
+GET {{baseUrl}}/api/movies/1/revenue
+
+### Exercitiul 3 - Ion rezerva 3 locuri la proiectia 1 (reuseste)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+  "name": "Ion Ionescu",
+  "email": "ion@fmi.ro",
+  "screeningId": 1,
+  "seats": 3
+}
+
+### Exercitiul 3 - Maria rezerva 7 locuri: peste limita de 6 (esueaza DUPA ce au fost rezervate locurile)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+  "name": "Maria Georgescu",
+  "email": "maria@fmi.ro",
+  "screeningId": 1,
+  "seats": 7
+}
+
+### Exercitiul 3 - Proiectia 3 nu are locuri (409)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+  "name": "Ion Ionescu",
+  "email": "ion@fmi.ro",
+  "screeningId": 3,
+  "seats": 1
+}
+
+### Exercitiul 3 - Proiectie care nu exista (404)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+  "name": "Ion Ionescu",
+  "email": "ion@fmi.ro",
+  "screeningId": 99,
+  "seats": 1
+}
+
+### Exercitiul 4 - Anuleaza rezervarea 1 a Anei
+POST {{baseUrl}}/api/bookings/1/cancel
+
+### Exercitiul 4 - Rezervarea 1, citita din baza
+GET {{baseUrl}}/api/bookings/1
