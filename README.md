@@ -62,6 +62,7 @@ programare-web-java-spring/
 ├── lab8/  lab9/  lab10/   (same structure, plus config/DataLoader.java)
 ├── lab11/                 (the Lab 10 application + src/test/java with unit tests)
 ├── lab12/                 (the Lab 10 application + src/test/java with integration tests)
+├── lab11-12/              (Labs 11 and 12 in one 70-minute session: unit + integration tests)
 ├── README.md
 └── .gitignore
 ```
@@ -79,6 +80,7 @@ programare-web-java-spring/
 - **Lab 10:** JPA and Spring Data JPA together: bookings
 - **Lab 11:** Unit testing with JUnit 5 and Mockito
 - **Lab 12:** Integration testing with Spring Boot
+- **Lab 11–12 (one session):** Unit and integration testing together
 
 ## Requirements
 
@@ -981,3 +983,42 @@ The application is the **Cinema FMI bookings** API from Lab 10, complete. Today 
 4. Compare the start-up time and the console output with the `@SpringBootTest` tests.
 
 **Concepts:** test slices, `@WebMvcTest`, `@MockitoBean`, `when(...).thenThrow(...)`, `verify(..., never())`.
+
+---
+
+# Lab 11–12 (one session): Unit and Integration Testing
+
+**Duration:** 70 minutes. Folder: `lab11-12`.
+
+Labs 11 and 12 in a single session, with the most important exercise from each. The application is the **Cinema FMI bookings** API from Lab 10, plus `PriceCalculator`. Students only write tests, in `src/test/java/ro/example/testing`. **PostgreSQL is not needed:** unit tests do not use a database, and integration tests use an H2 in-memory database (`src/test/resources/application.properties`).
+
+The thread of the lab: unit tests are fast and find logic bugs, but they cannot see a missing `@Transactional`; an integration test can.
+
+Run the tests with the green arrows, with the `Lab11-12 - All tests` configuration, or with `./mvnw test` in the `lab11-12` folder.
+
+## Exercise 1: Unit test with JUnit 5 (15 min)
+
+1. In `PriceCalculatorTest`, run the complete example (arrange / act / assert).
+2. Complete the parameterized test with one `assertEquals` (TODO 1.1) and run it.
+3. Some rows fail: find the bug in `service/PriceCalculator` and fix it (TODO 1.2).
+4. **Bonus:** test that 0 seats throws `IllegalArgumentException` (TODO 1.3).
+
+## Exercise 2: Unit test with Mockito (20 min)
+
+1. In `BookingServiceTest`, add `@ExtendWith(MockitoExtension.class)`, `@Mock` on the repositories and `@InjectMocks` on the service (TODO 2.1). Run the complete example.
+2. No seats left: check `NotEnoughSeatsException` and that no booking is saved (TODO 2.2).
+3. **Bonus:** the limit of 6 seats (TODO 2.3).
+
+## Exercise 3: Integration test with `@SpringBootTest` and `MockMvc` (20 min)
+
+1. In `BookingFlowIntegrationTest`, add `@SpringBootTest`, `@AutoConfigureMockMvc` and inject `MockMvc` (TODO 3.1). Run the complete example.
+2. Write the booking flow: `POST`, then `GET` the screening (TODO 3.2).
+3. Run the whole class. Why does `initialSeatsAre38` fail? Add `@Transactional` to the class (TODO 3.3).
+
+## Exercise 4: A real server and the service's rollback (15 min)
+
+1. In `BookingHttpIntegrationTest`, use `webEnvironment = RANDOM_PORT` (TODO 4.1).
+2. Test that a booking above the limit returns 409 and changes nothing in the database (TODO 4.2).
+3. Comment out `@Transactional` on `BookingService.book`. Run this test, then `BookingServiceTest`. Which one notices? Put the annotation back (TODO 4.3).
+
+**Bonus:** `BookingControllerSliceTest` – a `@WebMvcTest` slice with `@MockitoBean` (TODO 5.1).
