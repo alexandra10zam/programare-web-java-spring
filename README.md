@@ -60,7 +60,8 @@ programare-web-java-spring/
 │       ├── repository/
 │       └── service/
 ├── lab8/  lab9/  lab10/   (same structure, plus config/DataLoader.java)
-├── lab11/                 (the Lab 10 application + src/test/java with integration tests)
+├── lab11/                 (the Lab 10 application + src/test/java with unit tests)
+├── lab12/                 (the Lab 10 application + src/test/java with integration tests)
 ├── README.md
 └── .gitignore
 ```
@@ -76,7 +77,8 @@ programare-web-java-spring/
 - **Lab 8:** JPA and Hibernate: entities and relationships
 - **Lab 9:** Spring Data JPA: queries and transactions
 - **Lab 10:** JPA and Spring Data JPA together: bookings
-- **Lab 11:** Integration testing with Spring Boot
+- **Lab 11:** Unit testing with JUnit 5 and Mockito
+- **Lab 12:** Integration testing with Spring Boot
 
 ## Requirements
 
@@ -858,11 +860,72 @@ The code to complete is in `model/Booking.java`, `model/Customer.java`, `reposit
 
 ---
 
-# Lab 11: Integration Testing with Spring Boot
+# Lab 11: Unit Testing with JUnit 5 and Mockito
 
 **Duration:** 70 minutes.
 
-The application is the **Cinema FMI bookings** API from Lab 10, complete. Today we only write **tests**, in `src/test/java/ro/example/lab11`:
+The application is the **Cinema FMI bookings** API from Lab 10, complete, plus a small `PriceCalculator` class. Today we write **unit tests**, in `src/test/java/ro/example/lab11`:
+
+- the structure of a unit test: **arrange, act, assert** (and teardown);
+- JUnit 5: `@Test`, `assertEquals`, `assertThrows`, `@BeforeEach`, `@DisplayName`, `@ParameterizedTest`;
+- **Mockito**: `@Mock`, `@InjectMocks`, stubbing with `when(...).thenReturn(...)`, verifying interactions with `verify(...)`, `ArgumentCaptor`.
+
+Unit tests do not start Spring and do not use a database: **you do not need PostgreSQL for this lab**.
+
+## Running the tests
+
+- Click the green arrow next to a test class or a test method, or run the `Lab11 - All tests` configuration.
+- From a terminal, in the `lab11` folder: `./mvnw test` (Windows: `mvnw.cmd test`).
+- The tests marked `fail("TODO ...")` fail until you write them.
+
+## Learning objectives
+
+- Explain the types of tests (unit, integration, end-to-end) and the benefits of unit tests.
+- Write a unit test with the arrange / act / assert structure and use a fixture with `@BeforeEach`.
+- Use `assertEquals` (with a tolerance for `double`), `assertThrows` and parameterized tests.
+- Replace dependencies with Mockito mocks, stub their return values and verify the interactions.
+- Explain what a unit test cannot catch (for example, a missing `@Transactional`) and why integration tests are also needed (Lab 12).
+
+## Exercise 1: The first unit tests (15 min)
+
+1. Read the rules in `service/PriceCalculator` and run the complete example test in `PriceCalculatorTest`.
+2. Test the price without any discount (TODO 1.1).
+3. Test that 0 seats throws `IllegalArgumentException`, including the message (TODO 1.2).
+4. Move the creation of the calculator into a `@BeforeEach` method (TODO 1.3).
+
+**Concepts:** `@Test`, arrange / act / assert, `assertEquals`, `assertThrows`, fixture, `@BeforeEach`.
+
+## Exercise 2: Parameterized tests and a regression (15 min)
+
+1. Complete the parameterized test: one `assertEquals` for every row of the table (TODO 2.1).
+2. Run it. Some rows fail. Find the bug in `PriceCalculator` and fix it (TODO 2.2).
+
+**Concepts:** `@ParameterizedTest`, `@CsvSource`, tests as documentation of the expected behaviour, finding regressions.
+
+## Exercise 3: Mocking the dependencies of a service (20 min)
+
+1. In `BookingServiceTest`, add `@ExtendWith(MockitoExtension.class)`, `@Mock` on the repositories and `@InjectMocks` on the service (TODO 3.1). Run the complete example test.
+2. Test a booking for a new customer and verify that the customer is saved (TODO 3.2).
+
+**Concepts:** `@Mock`, `@InjectMocks`, `when(...).thenReturn(...)`, `thenAnswer`, `verify(...)`.
+
+## Exercise 4: Error cases and interactions (20 min)
+
+1. No seats left: `NotEnoughSeatsException`, and no booking is saved (TODO 4.1).
+2. Unknown screening: `ResourceNotFoundException`, and `reserveSeats` is never called (TODO 4.2).
+3. Above the limit of 6 seats: `BookingRuleException` (TODO 4.3).
+4. Cancelling a booking that is already cancelled (TODO 4.4).
+5. **Bonus:** capture the saved booking with an `ArgumentCaptor` (TODO 4.5).
+
+**Concepts:** `assertThrows`, `verify(..., never())`, `anyLong()`, `anyInt()`, `ArgumentCaptor`.
+
+---
+
+# Lab 12: Integration Testing with Spring Boot
+
+**Duration:** 70 minutes.
+
+The application is the **Cinema FMI bookings** API from Lab 10, complete. Today we only write **tests**, in `src/test/java/ro/example/lab12`:
 
 - **integration tests** with `@SpringBootTest`: the whole Spring context (controllers, services, JPA, database);
 - `MockMvc` (`@AutoConfigureMockMvc`), the `MOCK` web environment, and test independence with `@Transactional`;
@@ -873,8 +936,8 @@ The application is the **Cinema FMI bookings** API from Lab 10, complete. Today 
 
 ## Running the tests
 
-- Click the green arrow next to a test class or a test method, or run the `Lab11 - All tests` configuration.
-- From a terminal, in the `lab11` folder: `./mvnw test` (Windows: `mvnw.cmd test`).
+- Click the green arrow next to a test class or a test method, or run the `Lab12 - All tests` configuration.
+- From a terminal, in the `lab12` folder: `./mvnw test` (Windows: `mvnw.cmd test`).
 - The tests marked `fail("TODO ...")` fail until you write them.
 
 ## Learning objectives
@@ -887,7 +950,7 @@ The application is the **Cinema FMI bookings** API from Lab 10, complete. Today 
 
 ## Exercise 1: The first integration test (15 min)
 
-1. Run `Lab11ApplicationTests`. It passes without PostgreSQL. Why?
+1. Run `Lab12ApplicationTests`. It passes without PostgreSQL. Why?
 2. In `MovieApiIntegrationTest`, add `@SpringBootTest` and `@AutoConfigureMockMvc` (TODO 1.1) and inject `MockMvc` (TODO 1.2). Run the complete example test.
 3. Test Ana's bookings (TODO 1.3) and a booking that does not exist (TODO 1.4).
 

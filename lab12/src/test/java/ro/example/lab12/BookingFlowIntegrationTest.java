@@ -1,4 +1,4 @@
-package ro.example.lab11;
+package ro.example.lab12;
 
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;

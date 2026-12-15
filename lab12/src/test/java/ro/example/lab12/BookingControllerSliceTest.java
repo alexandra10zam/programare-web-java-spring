@@ -1,4 +1,4 @@
-package ro.example.lab11;
+package ro.example.lab12;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -6,9 +6,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import ro.example.lab11.controller.BookingRestController;
-import ro.example.lab11.exception.NotEnoughSeatsException;
-import ro.example.lab11.service.BookingService;
+import ro.example.lab12.controller.BookingRestController;
+import ro.example.lab12.exception.NotEnoughSeatsException;
+import ro.example.lab12.service.BookingService;
 
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
